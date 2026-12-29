@@ -42,11 +42,12 @@ button:hover,.btn:hover{filter:brightness(1.08)}:focus-visible{outline:3px solid
 .sl .btn{margin-top:16px}
 nav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:18px;padding:0 16px}
 nav button{background:#fff;color:var(--ink);padding:12px 20px;font-size:16px;flex:none}
-#bar{flex:0 1 220px;height:8px;border-radius:9px;background:#ffffff40;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffb3c1;transition:width .3s}
-@media(max-width:600px){.sl svg{aspect-ratio:1/1;max-height:54vh}.sl figure{max-width:none}nav button{padding:12px 15px}}
+#bar{display:flex;gap:4px;max-width:min(1000px,88svh);margin:0 auto 14px}#bar i{flex:1;height:6px;border-radius:6px;background:#ffffff45;overflow:hidden}#bar i::before{content:"";display:block;height:100%;background:#fff;border-radius:6px;transform-origin:0 0;transform:scaleX(var(--p,0))}
+.bw{padding:0 max(3vw,12px)}#cnt{font-weight:700;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.sl svg{aspect-ratio:1/1;max-height:54vh}.sl figure{max-width:none}nav button{padding:12px 15px}#bar{max-width:none;gap:3px}#bar i{height:5px}}
 </style>
-<section id="story" aria-label="The story, day by day"><div class="reel" id="reel" tabindex="0"></div>
-<nav><button id="prev">Back</button><span id="bar" aria-hidden="true"><i></i></span><button id="auto">Play</button><button id="next">Next</button></nav></section>
+<section id="story" aria-label="The story, day by day"><div class="bw"><div id="bar" aria-hidden="true"></div></div><div class="reel" id="reel" tabindex="0"></div>
+<nav><button id="prev">Back</button><button id="auto">Play</button><span id="cnt"></span><button id="next">Next</button></nav></section>
 
 <style>
 #trip{background:#fff6f7}#trip h2,.lead{text-align:center;margin-inline:auto}.lead{margin-top:10px;font-size:19px;color:var(--soft)}
@@ -85,7 +86,7 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:16px;padding:9
 #steps li>button:focus-visible{outline:3px solid var(--night)}
 #steps i{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #d9cbe4;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff}
 #steps .on i{border-color:var(--red)}#steps .ok i{background:#7fb069;border-color:#7fb069}#steps .ok>button{color:var(--soft);font-weight:500}
-#steps .bd{padding:0 0 26px 42px}#steps li:not(.on) .bd{display:none}#steps .bd p{color:var(--soft)}#steps dl{margin:8px 0 4px}#steps dl div{padding:5px 0;justify-content:flex-start}#steps dt{flex:0 0 76px}#steps dd{text-align:left}
+#steps .bd{padding:0 0 26px 42px}#steps li:not(.on) .bd{display:none}#steps .bd p{color:var(--soft)}#steps dl{margin:8px 0 4px}#steps dl div{padding:5px 0;justify-content:flex-start}#steps dt{flex:0 0 88px}#steps dd{text-align:left}
 #steps .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#steps .btn,#steps .acts button{font-size:16px;padding:14px 22px}#steps .acts .q{background:#ffe3e8;color:var(--ink)}
 .pet{position:fixed;top:-20px;width:14px;height:12px;background:#ffb3c1;border-radius:80% 10% 80% 30%;pointer-events:none;animation:fall 6s linear forwards;z-index:9}@keyframes fall{to{transform:translate(90px,110vh) rotate(400deg)}}
 footer{background:var(--night);color:#fff;text-align:center;font-size:15px}footer a{display:inline-block;padding:10px 14px}
@@ -180,17 +181,21 @@ const fin=S.length-1;
 $('reel').innerHTML=S.map((s,i)=>`<article class="sl"><figure><svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${s[1]}">${s[3]()}</svg><figcaption><small>${s[0]}</small><h3>${s[1]}</h3><p>${s[2]}</p>${i==fin?'<a class="btn" href="#trip">See your trip</a>':''}</figcaption></figure></article>`).join('');
 $('cv').innerHTML=sky('#2f3478','#d9708c','#ffd0a8',1200,760)+star(40,90,1200)+fuji(620,560,1.25,'#6a5a9c')+C(860,450,40,'#fff0c4')+G(0,0,1,city(570,'#5a4a8c','#ffd98a',430,9))+tower(330,570,1.05)+D('M380 580Q600 510 830 560T1200 530V760H380Z','#6f5f96')+pagoda(985,575,1.25)+D('M0 570Q300 550 600 580T1200 570V760H0Z','#4a4580')+D('M0 640Q300 600 600 620T1200 610V760H0Z','#6a9a6a')+D('M380 760Q520 660 580 612H620Q690 660 830 760Z','#f3dcc0')+tree(1130,690,1.9)+tree(60,700,1.8)+gang(594,742,1.02,72,{back:1})+[450,522,594,666,738].map((x,i)=>bag(x+34,746,['#ffb74f','#2f6fb5','#d43d2c','#2a9d8f','#8c4a9e'][i],.8)).join('')+G(0,400,1,petals(45,1200,350));
 /* ---------- slideshow ---------- */
-const reel=$('reel'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let at=0,tm=0;
-const show=i=>{at=Math.max(0,Math.min(fin,i));reel.scrollTo({left:at*reel.clientWidth,behavior:calm?'auto':'smooth'});paint()},
-paint=()=>{$('bar').firstChild.style.width=(at+1)/S.length*100+'%';$('prev').disabled=!at;$('prev').style.opacity=at?1:.4;$('next').textContent=at==fin?'Your trip':'Next'},
-stop=()=>{clearInterval(tm);tm=0;$('auto').textContent='Play'},
-start=()=>{stop();$('auto').textContent='Pause';tm=setInterval(()=>at<fin?show(at+1):stop(),6500)},
-step=d=>{stop();if(d>0&&at==fin)$('trip').scrollIntoView();else show(at+d)};
-let sc=0;reel.addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{at=Math.round(reel.scrollLeft/reel.clientWidth);paint()},90)});
-reel.addEventListener('pointerdown',stop);addEventListener('resize',()=>reel.scrollTo({left:at*reel.clientWidth}));
-$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('auto').onclick=()=>{if(tm)stop();else{if(at==fin)show(0);start()}};
+const reel=$('reel'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let at=0,on=false,held=false,pr=0,last=0;const SEC=7,segs=(()=>{$('bar').innerHTML=S.map(()=>'<i></i>').join('');return[...$('bar').children]})();
+const fill=()=>segs.forEach((e,i)=>e.style.setProperty('--p',i<at?1:i>at?0:on||pr?pr:1)),
+paint=()=>{$('cnt').textContent=(at+1)+' of '+S.length;$('prev').disabled=!at;$('prev').style.opacity=at?1:.4;$('next').textContent=at==fin?'Your trip':'Next';$('auto').textContent=on?'Pause':'Play';fill()},
+show=i=>{at=Math.max(0,Math.min(fin,i));pr=0;reel.scrollTo({left:at*reel.clientWidth,behavior:calm?'auto':'smooth'});paint()},
+stop=()=>{on=false;paint()},
+seen=()=>{const b=$('story').getBoundingClientRect();return b.top<innerHeight*.5&&b.bottom>innerHeight*.5},
+tick=n=>{if(!on)return;const d=Math.min(.1,(n-last)/1000);last=n;if(!held&&seen()){pr+=d/SEC;if(pr>=1){if(at<fin)show(at+1);else{pr=1;stop()}}else fill()}requestAnimationFrame(tick)},
+start=()=>{if(on)return;on=true;last=performance.now();paint();requestAnimationFrame(tick)},
+step=d=>{if(d>0&&at==fin){stop();$('trip').scrollIntoView()}else show(at+d)};
+let sc=0;reel.addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>{const i=Math.round(reel.scrollLeft/reel.clientWidth);if(i!=at){at=i;pr=0}paint()},90)});
+reel.addEventListener('pointerdown',()=>held=true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>held=false);
+addEventListener('resize',()=>reel.scrollTo({left:at*reel.clientWidth}));
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);$('auto').onclick=()=>{if(on)stop();else{if(at==fin)show(0);start()}};
 $('play').onclick=()=>{show(0);$('story').scrollIntoView();if(!calm)start()};
-addEventListener('keydown',e=>{const b=$('story').getBoundingClientRect();if(b.top>innerHeight/2||b.bottom<innerHeight/2||e.target.matches('input'))return;if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();stop();show(at+(e.key=='ArrowRight'?1:-1))}});
+addEventListener('keydown',e=>{if(!seen()||e.target.matches('input'))return;if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();show(at+(e.key=='ArrowRight'?1:-1))}});
 paint();
 /* ---------- one person's trip ---------- */
 $('rest').innerHTML=S[12][3]();
@@ -200,31 +205,28 @@ back=['Sat, Mar 27','Fly back, all together','Leave Tokyo at 9:25 PM. Land in Sa
 bed=['Mon, Mar 15','Fly to Tokyo, all together','Leave San Francisco at 4:45 PM, nonstop. You have a seat that turns into a bed.'];
 const trips={Beth:[['Sat, Mar 13','Fly to San Francisco','You and Alison fly together from Birmingham.'],bed,land,back,['Mon, Mar 29','Fly home','You and Alison fly together to Birmingham.']],
 Alison:[['Sat, Mar 13','Fly to San Francisco','You and Beth fly together from Birmingham.'],out,land,back,['Mon, Mar 29','Fly home','You and Beth fly together to Birmingham.']],
-Austin:[['Sun, Mar 14','Fly to San Francisco','From Birmingham.'],out,land,back,['Sat, Mar 27','Fly home','An evening flight to Birmingham.']],
+Austin:[['Sun, Mar 14','Fly to San Francisco','From Birmingham.'],out,land,back,['Sat, Mar 27','Fly home','An evening flight to Birmingham. You may land Sunday morning.']],
 Shelby:[out,land,back],Chris:[out,land,back]};
 const usd=v=>'$'+v.toLocaleString('en-US'),fl={Beth:600,Alison:1800,Austin:1800,Shelby:1200,Chris:1200};
 const stays=[['Mar 16 – 18','Tokyo','House in Shibuya',220],['Mar 18 – 20','Hakone','Hot-spring ryokan',600,900],['Mar 20 – 22','Kyoto','House',200],['Mar 22 – 24','Arashiyama','Riverside ryokan',650,975],['Mar 24 – 27','Tokyo','House in Shibuya',330]];
 const mem={get:k=>{try{return localStorage.getItem('jp27-'+k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem('jp27-'+k,v)}catch{}}};
 /* ---------- steps: id, title, words, facts, links ---------- */
 const go=(h,x)=>`<a class="btn" href="${h}" target="_blank" rel="noopener">${x}</a>`,Z='https://www.zipair.net/en',
-text=n=>['tell','Text Chris','Let him know you are coming.',[],`<button type="button" data-copy="I'm in for Japan, Mar 15 to 27! Love, ${n}">Copy a message</button>`],
+text=(n,o,b)=>['tell','Text Chris and save the dates','Let him know you are in, and tell him about any food allergies.',[['Away from',o],['Home by',b]],`<button type="button" data-copy="I'm in for Japan, Mar 15 to 27! Love, ${n}. My food allergies: ">Copy a message</button>`],
 pass=['pass','Check your passport','It needs to be valid through Mar 27, 2027. If it is, you are done here.',[],go('https://travel.state.gov/content/travel/en/passports.html','How to renew')],
-tokyo=['zip','Book your Tokyo flight','On ZIPAIR, choose Round Trip, San Francisco to Tokyo Narita.',[['Out','Mon, Mar 15, flight ZG 25'],['Back','Sat, Mar 27, flight ZG 26'],['Seat','Standard, with 1 checked bag'],['About','$1,200']],go(Z,'Open ZIPAIR')],
-bham=(o,b,h)=>['bhm','Book your Birmingham flight','The dates are filled in for you. If the airports are blank, type BHM and SFO.',[['Out',o],['Back',b],['About','$600']],go(h,'See flights')];
-const plan={Beth:[text('Beth'),pass,['seat','Send Chris your passport name','Text him your name exactly as your passport shows it. He is buying your Tokyo flight as a gift.',[],''],bham('Sat, Mar 13, with Alison','Mon, Mar 29, with Alison','https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAzLTEzagcIARIDQkhNcgcIARIDU0ZPGh4SCjIwMjctMDMtMjlqBwgBEgNTRk9yBwgBEgNCSE1AAUgBcAGCAQsI____________AZgBAQ&hl=en&curr=USD')],
-Alison:[text('Alison'),pass,tokyo,bham('Sat, Mar 13, with Beth','Mon, Mar 29, with Beth','https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAzLTEzagcIARIDQkhNcgcIARIDU0ZPGh4SCjIwMjctMDMtMjlqBwgBEgNTRk9yBwgBEgNCSE1AAUgBcAGCAQsI____________AZgBAQ&hl=en&curr=USD')],
-Austin:[text('Austin'),pass,tokyo,bham('Sun, Mar 14','Sat, Mar 27, leaving after 6 PM','https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAzLTE0agcIARIDQkhNcgcIARIDU0ZPGh4SCjIwMjctMDMtMjdqBwgBEgNTRk9yBwgBEgNCSE1AAUgBcAGCAQsI____________AZgBAQ&hl=en&curr=USD')],
-Shelby:[text('Shelby'),pass,tokyo],
-Chris:[pass,['zip2','Book two Tokyo flights','On ZIPAIR, choose Round Trip, San Francisco to Tokyo Narita.',[['Out','Mon, Mar 15, flight ZG 25'],['Back','Sat, Mar 27, flight ZG 26'],['Beth','Full-flat seat'],['You','Standard seat']],go(Z,'Open ZIPAIR')],
-['kyo','Book the Arashiyama ryokan','It only has about 10 rooms, so this one comes first.',[['Where','Arashiyama Benkei'],['When','Mar 22 to 24'],['Rooms','3']],go('https://www.ikyu.com/en-us/00001896/','See the ryokan')],
-['hak','Book the Hakone ryokan','',[['Where','Setsugetsuka Bettei Suiun'],['When','Mar 18 to 20'],['Rooms','3']],go('https://www.trip.com/hotels/hakone-hotel-detail-23201623/gora-onsen-setsugetsuka-bettei-suiun/','See the ryokan')],
-['hou','Book the houses','Start with Kyoto, because it falls on a holiday weekend.',[['Kyoto','Mar 20 to 22'],['Shibuya','Mar 16 to 18, and Mar 24 to 27']],go('https://www.airbnb.com/rooms/25112153','Kyoto house')+go('https://www.airbnb.com/shibuya-japan/stays/houses','Shibuya houses')],
-['van','Book the airport driver','Ask for a name sign.',[['When','Tue, Mar 16, landing 7:55 PM'],['Room for','5 people, 5 suitcases']],go('https://narita.taxi/shibuya/','See the van')]]};
+tokyo=['zip','Book your Tokyo flight','Wait for a text from Chris saying it is time. Then on ZIPAIR, choose Round Trip, San Francisco to Tokyo Narita.',[['Out','Mon, Mar 15, flight ZG 25'],['Back','Sat, Mar 27, flight ZG 26'],['Seat','Standard, with 1 checked bag'],['Name','Exactly as on your passport'],['About','$1,200']],go(Z,'Open ZIPAIR')],
+bham=(o,b,h)=>['bhm','Book your Birmingham flight','Wait for a text from Chris saying it is time. The dates are filled in for you. If the airports are blank, type BHM and SFO.',[['Out',o],['Back',b],['About','$600']],go(h,'See flights')],
+form=['vjw','In early March, fill in your arrival form','It is free and makes landing faster. You get a code to show at the airport. Chris will send you the house address.',[['Flight','ZG 25, landing Mar 16']],go('https://services.digital.go.jp/en/visit-japan-web/','Visit Japan Web')];
+const plan={Beth:[text('Beth','Sat, Mar 13','Mon, Mar 29'),pass,['seat','Give Chris your passport name and birthday','He needs both to buy your Tokyo flight, which is his gift. A phone call is best.',[],''],bham('Sat, Mar 13, with Alison','Mon, Mar 29, with Alison','https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAzLTEzagcIARIDQkhNcgcIARIDU0ZPGh4SCjIwMjctMDMtMjlqBwgBEgNTRk9yBwgBEgNCSE1AAUgBcAGCAQsI____________AZgBAQ&hl=en&curr=USD'),form],
+Alison:[text('Alison','Sat, Mar 13','Mon, Mar 29'),pass,tokyo,bham('Sat, Mar 13, with Beth','Mon, Mar 29, with Beth','https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAzLTEzagcIARIDQkhNcgcIARIDU0ZPGh4SCjIwMjctMDMtMjlqBwgBEgNTRk9yBwgBEgNCSE1AAUgBcAGCAQsI____________AZgBAQ&hl=en&curr=USD'),form],
+Austin:[text('Austin','Sun, Mar 14','Sun, Mar 28'),pass,tokyo,bham('Sun, Mar 14','Sat, Mar 27, leaving after 6 PM','https://www.google.com/travel/flights/search?tfs=CBwQAhoeEgoyMDI3LTAzLTE0agcIARIDQkhNcgcIARIDU0ZPGh4SCjIwMjctMDMtMjdqBwgBEgNTRk9yBwgBEgNCSE1AAUgBcAGCAQsI____________AZgBAQ&hl=en&curr=USD'),form],
+Shelby:[text('Shelby','Mon, Mar 15','Sat, Mar 27'),pass,tokyo,form],
+Chris:[['hub','Open your control hub','Your bookings, dates and decisions are all there. Only you can open it.',[],go('https://claude.ai/artifact/C7oan6fyhotuUZYj4X9cbQ','Open the hub')]]};
 let me=plan[mem.get('me')]?mem.get('me'):'Beth',open=null;
 const done=s=>!!mem.get(me+s[0])||!!ram[me+s[0]],ram={},num=['','One','Two','Three','Four','Five','Six'];
 const steps=()=>{const p=plan[me],left=p.filter(s=>!done(s)).length;if(open===null)open=(p.find(s=>!done(s))||[''])[0];
- $('inh').textContent=left?(me=='Chris'?'Your list, Chris':`You\u2019re in, ${me}!`):'All done';
- $('inp').textContent=left?(left==1?'One small step left.':`${num[left]} small steps. Take them one at a time.`):(me=='Chris'?'Everything is booked. See you in Tokyo.':'Nothing left to do but look forward to it.');
+ $('inh').textContent=left?(me=='Chris'?'Welcome back, Chris':`You\u2019re in, ${me}!`):'All done';
+ $('inp').textContent=left?(me=='Chris'?'You are the planner, so your list lives in its own place.':left==1?'One small step left.':`${num[left]} small steps. Take them one at a time.`):(me=='Chris'?'See you in Tokyo.':'Nothing left to do but look forward to it.');
  $('go').hidden=true;$('steps').hidden=false;
  $('steps').innerHTML=p.map(s=>`<li class="${done(s)?'ok ':''}${open==s[0]?'on':''}"><button type="button" id="h-${s[0]}" data-o="${s[0]}" aria-expanded="${open==s[0]}"><i aria-hidden="true">${done(s)?'✓':''}</i>${s[1]}</button><div class="bd"><p>${s[2]}</p>${s[3].length?'<dl>'+s[3].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('')+'</dl>':''}<div class="acts">${s[4]}<button type="button" class="q" data-d="${s[0]}">${done(s)?'Not done yet':'Done'}</button></div></div></li>`).join('')};
 const paintMe=()=>{const y=me+'\u2019s';
@@ -234,11 +236,11 @@ const paintMe=()=>{const y=me+'\u2019s';
  $('total').textContent=usd(rows.reduce((x,r)=>x+r[1],0));
  $('cost').innerHTML=(bed?'<div><dt>Tokyo flight</dt><dd>A gift from Chris</dd></div>':'')+rows.map((r,i)=>`<div><dt>${bed&&!i?'Birmingham flight':r[0]}</dt><dd>${usd(r[1])}</dd></div>`).join('');
  $('stay').innerHTML=stays.map((s,i)=>`<li class="${s[4]?'r':''}"><small>${s[0]}</small><b>${s[1]}</b><span>${s[2]}${bed&&s[4]?', your own room':''}</span><em>${usd(st[i])}</em></li>`).join('');
- open=null;if(mem.get('in')==me||ram.in==me)steps();else{$('inh').textContent=`Are you in, ${me}?`;$('inp').textContent='Say yes, and we will walk you through the rest, one small step at a time.';$('go').hidden=false;$('steps').hidden=true}};
+ open=null;if(mem.get('in-'+me)||mem.get('in')==me||ram['in-'+me])steps();else{$('inh').textContent=`Are you in, ${me}?`;$('inp').textContent='Say yes, and we will walk you through the rest, one small step at a time.';$('go').hidden=false;$('steps').hidden=true}};
 $('who').insertAdjacentHTML('beforeend',['Beth','Alison','Austin','Shelby','Chris'].map(n=>`<label><input type="radio" name="who" id="who-${n}" value="${n}"><span>${n}</span></label>`).join(''));
 $('who-'+me).checked=true;paintMe();
 $('who').onchange=e=>{me=e.target.value;mem.set('me',me);paintMe()};
-$('go').onclick=()=>{mem.set('in',me);ram.in=me;steps();$('box').focus({preventScroll:true});$('box').scrollIntoView({block:'start'});if(!calm)for(let i=0;i<24;i++){const p=document.createElement('i');p.className='pet';p.style.left=Math.random()*100+'vw';p.style.animationDelay=Math.random()*2+'s';document.body.append(p);setTimeout(()=>p.remove(),9000)}};
+$('go').onclick=()=>{mem.set('in-'+me,'1');ram['in-'+me]=1;steps();$('box').focus({preventScroll:true});$('box').scrollIntoView({block:'start'});if(!calm)for(let i=0;i<24;i++){const p=document.createElement('i');p.className='pet';p.style.left=Math.random()*100+'vw';p.style.animationDelay=Math.random()*2+'s';document.body.append(p);setTimeout(()=>p.remove(),9000)}};
 $('steps').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.o){open=open==b.dataset.o?'':b.dataset.o;steps();$('h-'+b.dataset.o).focus()}
  else if(b.dataset.d){const k=me+b.dataset.d,was=!!mem.get(k)||!!ram[k];mem.set(k,was?'':'1');ram[k]=!was;open=was?b.dataset.d:null;steps();($('h-'+(open||b.dataset.d))).focus()}
